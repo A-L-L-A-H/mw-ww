@@ -54,7 +54,7 @@ func CheckPath(target string) ([]ProcessReport, error) {
 }
 
 func checkPathWithProcs(target string, lister func() ([]runningProc, error)) ([]ProcessReport, error) {
-	targetLow := strings.ToLower(filepath.ToSlash(filepath.Clean(target)))
+	targetLow := strings.ToLower(strings.ReplaceAll(filepath.ToSlash(filepath.Clean(target)), "\\", "/"))
 	matched := []ProcessReport{}
 	for _, app := range knownApps {
 		if strings.Contains(targetLow, app.marker) {

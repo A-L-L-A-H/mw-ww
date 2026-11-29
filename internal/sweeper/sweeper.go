@@ -71,8 +71,9 @@ type CleanResult struct {
 // Ported from mw-echo internal/diskdoctor with Antigravity additions.
 func ClassifyPath(target string) (string, string) {
 	cleaned := filepath.Clean(target)
-	norm := strings.ToLower(filepath.ToSlash(cleaned))
-	base := strings.ToLower(filepath.Base(cleaned))
+	norm := strings.ToLower(strings.ReplaceAll(filepath.ToSlash(cleaned), "\\", "/"))
+	parts := strings.Split(strings.TrimRight(norm, "/"), "/")
+	base := parts[len(parts)-1]
 
 	// R4 protected: never touch.
 	for _, seg := range []string{"windows", "program files", "program files (x86)", "programdata", "mw-echo-data"} {
@@ -171,6 +172,12 @@ func ProtectedPath(target string) (bool, string) {
 	trimmed := strings.TrimSpace(target)
 	if trimmed == "" {
 		return true, "empty path"
+	}
+	if len(trimmed) >= 2 && trimmed[1] == ':' && ((trimmed[0] >= 'A' && trimmed[0] <= 'Z') || (trimmed[0] >= 'a' && trimmed[0] <= 'z')) {
+		rest := strings.ReplaceAll(trimmed[2:], "\\", "/")
+		if rest == "" || rest == "/" {
+			return true, "drive root is protected"
+		}
 	}
 	cleaned, err := filepath.Abs(filepath.Clean(trimmed))
 	if err != nil {
