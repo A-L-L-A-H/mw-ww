@@ -1,5 +1,3 @@
-//go:build windows
-
 package guard
 
 import (
@@ -8,6 +6,8 @@ import (
 )
 
 // parseProcessJSON parses a JSON array of {ProcessName, Id} objects.
+//
+//nolint:unused // called on windows and in cross-platform unit tests
 func parseProcessJSON(text string) ([]runningProc, error) {
 	type rawProc struct {
 		ProcessName string      `json:"ProcessName"`
