@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -14,6 +15,11 @@ func TestAppBridgeMethodsCoverage(t *testing.T) {
 	t.Setenv("USERPROFILE", root)
 	t.Setenv("XDG_CONFIG_HOME", root)
 	t.Setenv("APPDATA", root)
+
+	knownTarget := filepath.Join(root, "AppData", "Local", "Temp")
+	if err := os.MkdirAll(knownTarget, 0o755); err != nil {
+		t.Fatalf("create known target: %v", err)
+	}
 
 	app := NewApp()
 	app.startup(context.Background())

@@ -50,6 +50,11 @@ func TestDriveAndLabNotesHelpersCoverage(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", root)
 	t.Setenv("APPDATA", root)
 
+	knownTarget := filepath.Join(root, "AppData", "Local", "Temp")
+	if err := os.MkdirAll(knownTarget, 0o755); err != nil {
+		t.Fatalf("create known target: %v", err)
+	}
+
 	if drives := ListDrives(); len(drives) == 0 {
 		t.Fatal("expected at least one drive")
 	}
