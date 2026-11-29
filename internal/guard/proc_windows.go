@@ -3,6 +3,7 @@
 package guard
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -10,7 +11,7 @@ import (
 )
 
 func runningProcesses() ([]runningProc, error) {
-	cmd := exec.Command("powershell", "-NoProfile", "-Command",
+	cmd := exec.CommandContext(context.Background(), "powershell", "-NoProfile", "-Command",
 		`Get-Process | Select-Object -Property ProcessName,Id | ConvertTo-Json -Compress`)
 	cmd.Env = append(os.Environ(), "POWERSHELL_TELEMETRY_OPTOUT=1")
 	out, err := cmd.Output()

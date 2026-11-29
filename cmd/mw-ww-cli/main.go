@@ -77,7 +77,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			_ = json.NewEncoder(stdout).Encode(info)
 			return 0
 		}
-		fmt.Fprintf(stdout, "mw-ww-cli %s (%s, %s/%s)\n", Version, Commit, runtime.GOOS, runtime.GOARCH)
+		_, _ = fmt.Fprintf(stdout, "mw-ww-cli %s (%s, %s/%s)\n", Version, Commit, runtime.GOOS, runtime.GOARCH)
 		return 0
 	}
 
@@ -103,7 +103,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	if modeCount == 0 {
 		*showAudit = true
 	} else if modeCount > 1 {
-		fmt.Fprintln(stderr, "error: specify only one of --drives, --audit, --empire, --watchdog, --scan, or --clean-safe")
+		_, _ = fmt.Fprintln(stderr, "error: specify only one of --drives, --audit, --empire, --watchdog, --scan, or --clean-safe")
 		return 2
 	}
 
@@ -116,7 +116,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			_ = json.NewEncoder(stdout).Encode(drives)
 		} else {
 			for _, d := range drives {
-				fmt.Fprintf(stdout, "%s\tfree=%s\ttotal=%s\tused=%d%%\tstatus=%s\n",
+				_, _ = fmt.Fprintf(stdout, "%s\tfree=%s\ttotal=%s\tused=%d%%\tstatus=%s\n",
 					d.Drive, formatBytes(d.Free), formatBytes(d.Total), d.UsedPct, d.Status)
 			}
 		}
@@ -127,10 +127,10 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		if *asJSON {
 			_ = json.NewEncoder(stdout).Encode(emp)
 		} else {
-			fmt.Fprintf(stdout, "mw-ww Empire Sweep (%s): total=%s safe=%s\n",
+			_, _ = fmt.Fprintf(stdout, "mw-ww Empire Sweep (%s): total=%s safe=%s\n",
 				emp.GeneratedAt, formatBytes(emp.TotalReclaimBytes), formatBytes(emp.SafeReclaimBytes))
 			for _, g := range emp.Groups {
-				fmt.Fprintf(stdout, "  [%s] %s (%s): %s across %d files (%d present)\n",
+				_, _ = fmt.Fprintf(stdout, "  [%s] %s (%s): %s across %d files (%d present)\n",
 					strings.ToUpper(g.Safety), g.Label, g.Domain, formatBytes(g.ReclaimBytes), g.FileCount, g.PresentTargets)
 			}
 		}
@@ -145,7 +145,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			_ = json.NewEncoder(stdout).Encode(alerts)
 		} else {
 			for _, a := range alerts {
-				fmt.Fprintf(stdout, "%s\tlevel=%s\tused=%d%%\tfree=%s\tconfirm=%v\n",
+				_, _ = fmt.Fprintf(stdout, "%s\tlevel=%s\tused=%d%%\tfree=%s\tconfirm=%v\n",
 					a.Drive, a.Level, a.UsedPct, formatBytes(a.FreeBytes), a.RequiresConfirmation)
 			}
 		}
@@ -156,11 +156,11 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		if *asJSON {
 			_ = json.NewEncoder(stdout).Encode(report)
 		} else {
-			fmt.Fprintf(stdout, "mw-ww Audit (%s): %d drives (%d critical), safe=%s, caution=%s\n",
+			_, _ = fmt.Fprintf(stdout, "mw-ww Audit (%s): %d drives (%d critical), safe=%s, caution=%s\n",
 				report.GeneratedAt, len(report.Drives), report.CriticalDrives,
 				formatBytes(report.SafeBytes), formatBytes(report.CautionBytes))
 			for _, t := range report.Targets {
-				fmt.Fprintf(stdout, "  [%s] %s (%s) -> %s\n", strings.ToUpper(t.Safety), formatBytes(t.Bytes), t.Category, t.Path)
+				_, _ = fmt.Fprintf(stdout, "  [%s] %s (%s) -> %s\n", strings.ToUpper(t.Safety), formatBytes(t.Bytes), t.Category, t.Path)
 			}
 		}
 		summary = fmt.Sprintf("mw-ww audit: %d critical drives, safe reclaimable=%s, caution=%s",
@@ -169,19 +169,19 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	case strings.TrimSpace(*scanRoot) != "":
 		report, err := sweeper.ScanDirectory(ctx, *scanRoot, *scanDepth, *scanEntries)
 		if err != nil {
-			fmt.Fprintf(stderr, "scan failed: %v\n", err)
+			_, _ = fmt.Fprintf(stderr, "scan failed: %v\n", err)
 			return 1
 		}
 		if *asJSON {
 			_ = json.NewEncoder(stdout).Encode(report)
 		} else {
-			fmt.Fprintf(stdout, "mw-ww Scan %s: %s across %d files (%dms)\n",
+			_, _ = fmt.Fprintf(stdout, "mw-ww Scan %s: %s across %d files (%dms)\n",
 				report.RootPath, formatBytes(report.ScannedBytes), report.ScannedFiles, report.DurationMs)
 			for i, d := range report.TopDirectories {
 				if i >= 15 {
 					break
 				}
-				fmt.Fprintf(stdout, "  [%s] %s (%s) -> %s\n", strings.ToUpper(d.Safety), formatBytes(d.Bytes), d.Category, d.Path)
+				_, _ = fmt.Fprintf(stdout, "  [%s] %s (%s) -> %s\n", strings.ToUpper(d.Safety), formatBytes(d.Bytes), d.Category, d.Path)
 			}
 		}
 		summary = fmt.Sprintf("mw-ww scan %s: %s across %d files",
@@ -194,12 +194,12 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		}
 		targets, skippedGuard, err := resolveSafeTargets(strings.TrimSpace(*customPath))
 		if err != nil {
-			fmt.Fprintf(stderr, "resolve targets failed: %v\n", err)
+			_, _ = fmt.Fprintf(stderr, "resolve targets failed: %v\n", err)
 			return 1
 		}
 		result, err := sweeper.CleanPaths(ctx, targets, dryRun)
 		if err != nil {
-			fmt.Fprintf(stderr, "clean failed: %v\n", err)
+			_, _ = fmt.Fprintf(stderr, "clean failed: %v\n", err)
 			return 1
 		}
 		if len(skippedGuard) > 0 {
@@ -212,7 +212,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			if !result.DryRun {
 				mode = "LIVE"
 			}
-			fmt.Fprintf(stdout, "mw-ww Clean [%s]: freed=%s deleted=%d skippedBusy=%d targets=%d\n",
+			_, _ = fmt.Fprintf(stdout, "mw-ww Clean [%s]: freed=%s deleted=%d skippedBusy=%d targets=%d\n",
 				mode, formatBytes(result.FreedBytes), result.DeletedFiles, result.SkippedBusy, len(result.Paths))
 		}
 		summary = fmt.Sprintf("mw-ww clean (dryRun=%v): freed=%s, files=%d, busy=%d",
@@ -221,7 +221,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 
 	if targetNtfy := strings.TrimSpace(*ntfyURL); targetNtfy != "" && summary != "" {
 		if err := postNtfy(ctx, targetNtfy, summary); err != nil {
-			fmt.Fprintf(stderr, "warning: ntfy notification failed: %v\n", err)
+			_, _ = fmt.Fprintf(stderr, "warning: ntfy notification failed: %v\n", err)
 			if *strictNotify {
 				return 1
 			}
@@ -299,7 +299,7 @@ func postNtfy(ctx context.Context, topicURL, message string) error {
 	}
 	reqCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(reqCtx, http.MethodPost, topicURL, strings.NewReader(message))
+	req, err := http.NewRequestWithContext(reqCtx, http.MethodPost, topicURL, strings.NewReader(message)) // #nosec G704 -- operator-supplied ntfy topic URL; scheme is validated above.
 	if err != nil {
 		return err
 	}
@@ -307,11 +307,11 @@ func postNtfy(ctx context.Context, topicURL, message string) error {
 	req.Header.Set("Priority", "default")
 	req.Header.Set("Tags", "broom")
 
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := http.DefaultClient.Do(req) // #nosec G704 -- request URL is validated by postNtfy before dispatch.
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode >= 300 {
 		return fmt.Errorf("ntfy HTTP %d", resp.StatusCode)
 	}

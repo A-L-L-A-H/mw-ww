@@ -126,7 +126,8 @@ func (a *App) LabNotesPath() string {
 
 // OpenCleanMgr launches the built-in Windows Disk Cleanup tool.
 func (a *App) OpenCleanMgr() error {
-	return exec.Command("cleanmgr", "/d", "C:").Start()
+	cmd := exec.CommandContext(a.ctx, "cleanmgr", "/d", "C:")
+	return cmd.Start()
 }
 
 // HomeDir resolves the user profile for the scan input default.

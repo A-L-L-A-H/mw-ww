@@ -17,15 +17,15 @@ type LabNotes struct {
 }
 
 type HistoryRecord struct {
-	When      string   `json:"when"`
-	Kind      string   `json:"kind"` // scan | clean
-	Root      string   `json:"root"`
-	Paths     []string `json:"paths,omitempty"`
-	DryRun    bool     `json:"dryRun"`
-	Freed     int64    `json:"freed"`
-	Deleted   int64    `json:"deleted"`
-	Skipped   int64    `json:"skipped"`
-	RecordID  string   `json:"recordId"`
+	When     string   `json:"when"`
+	Kind     string   `json:"kind"` // scan | clean
+	Root     string   `json:"root"`
+	Paths    []string `json:"paths,omitempty"`
+	DryRun   bool     `json:"dryRun"`
+	Freed    int64    `json:"freed"`
+	Deleted  int64    `json:"deleted"`
+	Skipped  int64    `json:"skipped"`
+	RecordID string   `json:"recordId"`
 }
 
 var _ = sync.Mutex{} // keep sync import stable
@@ -37,7 +37,7 @@ func OpenLabNotes() (*LabNotes, error) {
 		dir, _ = os.UserHomeDir()
 	}
 	appDir := filepath.Join(dir, "mw-ww")
-	if err := os.MkdirAll(appDir, 0o755); err != nil {
+	if err := os.MkdirAll(appDir, 0o750); err != nil {
 		return nil, err
 	}
 	notes := &LabNotes{path: filepath.Join(appDir, "lab-notes.csv")}
@@ -46,7 +46,7 @@ func OpenLabNotes() (*LabNotes, error) {
 		if ferr != nil {
 			return nil, ferr
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		w := csv.NewWriter(f)
 		_ = w.Write([]string{"when", "kind", "root", "paths", "dryRun", "freedBytes", "deletedFiles", "skippedBusy", "recordId"})
 		w.Flush()
@@ -58,11 +58,11 @@ func OpenLabNotes() (*LabNotes, error) {
 func (n *LabNotes) Append(rec HistoryRecord) error {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	f, err := os.OpenFile(n.path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	f, err := os.OpenFile(n.path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	w := csv.NewWriter(f)
 	if err := w.Write([]string{
 		rec.When, rec.Kind, rec.Root,
@@ -87,7 +87,7 @@ func (n *LabNotes) Read(limit int) ([]HistoryRecord, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	r := csv.NewReader(f)
 	rows, err := r.ReadAll()
 	if err != nil {
@@ -103,9 +103,9 @@ func (n *LabNotes) Read(limit int) ([]HistoryRecord, error) {
 		skipped, _ := strconv.ParseInt(row[7], 10, 64)
 		out = append(out, HistoryRecord{
 			When: row[0], Kind: row[1], Root: row[2],
-			Paths: splitPaths(row[3]),
+			Paths:  splitPaths(row[3]),
 			DryRun: row[4] == "true",
-			Freed: freed, Deleted: deleted, Skipped: skipped,
+			Freed:  freed, Deleted: deleted, Skipped: skipped,
 			RecordID: row[8],
 		})
 	}
