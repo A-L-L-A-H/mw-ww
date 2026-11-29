@@ -18,18 +18,18 @@ type ProcessReport struct {
 
 // GuardConfirmation carries opt-in user confirmation to proceed past a process lock.
 type GuardConfirmation struct {
-	OptInOverride     bool     `json:"optInOverride"`
+	OptInOverride      bool     `json:"optInOverride"`
 	ConfirmedProcesses []string `json:"confirmedProcesses"`
-	ConfirmationToken string   `json:"confirmationToken"`
+	ConfirmationToken  string   `json:"confirmationToken"`
 }
 
 // GuardDecision represents the evaluated process-guard result for a target path.
 type GuardDecision struct {
-	Path                string          `json:"path"`
-	Allowed             bool            `json:"allowed"`
+	Path                 string          `json:"path"`
+	Allowed              bool            `json:"allowed"`
 	RequiresConfirmation bool            `json:"requiresConfirmation"`
-	BlockingProcesses   []ProcessReport `json:"blockingProcesses"`
-	Reason              string          `json:"reason,omitempty"`
+	BlockingProcesses    []ProcessReport `json:"blockingProcesses"`
+	Reason               string          `json:"reason,omitempty"`
 }
 
 // knownApps maps normalized forward-slash directory markers to process names that lock them.
@@ -103,10 +103,10 @@ func EvaluateConfirmation(target string, reports []ProcessReport, confirmation *
 	}
 	if len(blocking) == 0 {
 		return GuardDecision{
-			Path:                target,
-			Allowed:             true,
+			Path:                 target,
+			Allowed:              true,
 			RequiresConfirmation: false,
-			BlockingProcesses:   []ProcessReport{},
+			BlockingProcesses:    []ProcessReport{},
 		}
 	}
 
@@ -126,22 +126,22 @@ func EvaluateConfirmation(target string, reports []ProcessReport, confirmation *
 		}
 		if allConfirmed {
 			return GuardDecision{
-				Path:                target,
-				Allowed:             true,
+				Path:                 target,
+				Allowed:              true,
 				RequiresConfirmation: false,
-				BlockingProcesses:   blocking,
-				Reason:              "opt-in process-guard override confirmed",
+				BlockingProcesses:    blocking,
+				Reason:               "opt-in process-guard override confirmed",
 			}
 		}
 	}
 
 	first := blocking[0]
 	return GuardDecision{
-		Path:                target,
-		Allowed:             false,
+		Path:                 target,
+		Allowed:              false,
 		RequiresConfirmation: true,
-		BlockingProcesses:   blocking,
-		Reason:              fmt.Sprintf("%s: close %s (PID %s) first or confirm opt-in override", target, first.Name, first.PID),
+		BlockingProcesses:    blocking,
+		Reason:               fmt.Sprintf("%s: close %s (PID %s) first or confirm opt-in override", target, first.Name, first.PID),
 	}
 }
 
