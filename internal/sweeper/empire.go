@@ -32,14 +32,14 @@ func DefaultTrayWatchdogConfig() TrayWatchdogConfig {
 
 // TrayWatchdogAlert describes a low-disk condition surfaced to the system tray.
 type TrayWatchdogAlert struct {
-	Drive                 string `json:"drive"`
-	Level                 string `json:"level"` // ok | warn | critical
-	FreeBytes             int64  `json:"freeBytes"`
-	UsedPct               int    `json:"usedPct"`
-	Tooltip               string `json:"tooltip"`
-	RequiresConfirmation  bool   `json:"requiresConfirmation"`
-	RecommendEmpireSweep  bool   `json:"recommendEmpireSweep"`
-	CheckedAt             string `json:"checkedAt"`
+	Drive                string `json:"drive"`
+	Level                string `json:"level"` // ok | warn | critical
+	FreeBytes            int64  `json:"freeBytes"`
+	UsedPct              int    `json:"usedPct"`
+	Tooltip              string `json:"tooltip"`
+	RequiresConfirmation bool   `json:"requiresConfirmation"`
+	RecommendEmpireSweep bool   `json:"recommendEmpireSweep"`
+	CheckedAt            string `json:"checkedAt"`
 }
 
 // EvaluateTrayWatchdog evaluates drive snapshots against watchdog thresholds.

@@ -44,8 +44,8 @@ func driveSpace(root string) (int64, int64, bool) {
 	if err := syscall.Statfs(root, &st); err != nil {
 		return 0, 0, false
 	}
-	total := int64(uint64(st.Blocks) * uint64(st.Bsize))
-	free := int64(uint64(st.Bavail) * uint64(st.Bsize))
+	total := int64(uint64(st.Blocks) * uint64(st.Bsize)) //nolint:gosec
+	free := int64(uint64(st.Bavail) * uint64(st.Bsize))  //nolint:gosec
 	if total < 0 || free < 0 {
 		return 0, 0, false
 	}

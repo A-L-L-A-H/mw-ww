@@ -39,9 +39,13 @@ func driveSpace(root string) (int64, int64, bool) {
 	}
 	var freeBytes, totalBytes, totalFree int64
 	r1, _, _ := procGetDiskFreeSpW.Call(
+		// #nosec G103 -- Win32 GetDiskFreeSpaceExW requires pointers to output buffers.
 		uintptr(unsafe.Pointer(lpRootPath)),
+		// #nosec G103 -- see above.
 		uintptr(unsafe.Pointer(&freeBytes)),
+		// #nosec G103 -- see above.
 		uintptr(unsafe.Pointer(&totalBytes)),
+		// #nosec G103 -- see above.
 		uintptr(unsafe.Pointer(&totalFree)),
 	)
 	if r1 == 0 {

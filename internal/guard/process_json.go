@@ -6,6 +6,8 @@ import (
 )
 
 // parseProcessJSON parses a JSON array of {ProcessName, Id} objects.
+//
+//nolint:unused // called on windows and in cross-platform unit tests
 func parseProcessJSON(text string) ([]runningProc, error) {
 	type rawProc struct {
 		ProcessName string      `json:"ProcessName"`
@@ -35,6 +37,7 @@ func parseProcessJSON(text string) ([]runningProc, error) {
 	return out, nil
 }
 
+//nolint:unused // called by parseProcessJSON
 func trimFloat(f float64) string {
 	s := strings.TrimRight(strings.TrimRight(
 		strings.TrimSpace(jsonNumber(f)), "0"), ".")
@@ -44,6 +47,7 @@ func trimFloat(f float64) string {
 	return s
 }
 
+//nolint:unused // called by trimFloat
 func jsonNumber(f float64) string {
 	b, _ := json.Marshal(f)
 	return string(b)

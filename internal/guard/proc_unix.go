@@ -3,13 +3,14 @@
 package guard
 
 import (
+	"context"
 	"fmt"
 	"os/exec"
 	"strings"
 )
 
 func runningProcesses() ([]runningProc, error) {
-	cmd := exec.Command("ps", "-eo", "comm=,pid=")
+	cmd := exec.CommandContext(context.Background(), "ps", "-eo", "comm=,pid=")
 	out, err := cmd.Output()
 	if err != nil {
 		return nil, fmt.Errorf("list processes: %w", err)
