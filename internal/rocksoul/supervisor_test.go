@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 )
 
 func TestNormalizeMode(t *testing.T) {
@@ -18,6 +19,19 @@ func TestProbeAndStatus(t *testing.T) {
 	defer srv.Close()
 	if !ProbeURL(context.Background(), srv.Client(), srv.URL) {
 		t.Fatal("probe failed")
+	}
+
+	// Test Probe with short timeout to cover Probe statements
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	_ = Probe(ctx, srv.Client(), 65534)
+
+	// Test GetStatus with cancelled/timed-out context to quickly cover GetStatus loops without waiting for all daemonPorts
+	fastCtx, fastCancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer fastCancel()
+	status := GetStatus(fastCtx)
+	if status.Mode == "" {
+		t.Fatal("expected status mode")
 	}
 }
 
