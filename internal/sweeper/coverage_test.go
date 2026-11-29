@@ -43,9 +43,32 @@ func TestClassifyRustAndTargets(t *testing.T) {
 	}
 }
 
-func TestScanDirectoryHelper(t *testing.T) {
+func TestDriveAndLabNotesHelpersCoverage(t *testing.T) {
 	root := t.TempDir()
-	sub := filepath.Join(root, "sub")
+	t.Setenv("HOME", root)
+	t.Setenv("USERPROFILE", root)
+	t.Setenv("XDG_CONFIG_HOME", root)
+	t.Setenv("APPDATA", root)
+
+	if drives := ListDrives(); len(drives) == 0 {
+		t.Fatal("expected at least one drive")
+	}
+	if targets := KnownTargets(); len(targets) == 0 {
+		t.Fatal("expected at least one known target")
+	}
+
+	notes, err := OpenLabNotes()
+	if err != nil || notes == nil {
+		t.Fatalf("OpenLabNotes: notes=%v err=%v", notes, err)
+	}
+	RecordScan(root, 7, 2, 3)
+	records, err := notes.Read(10)
+	if err != nil || len(records) == 0 {
+		t.Fatalf("Read after RecordScan: records=%v err=%v", records, err)
+	}
+
+	root2 := t.TempDir()
+	sub := filepath.Join(root2, "sub")
 	if err := os.MkdirAll(sub, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -53,11 +76,11 @@ func TestScanDirectoryHelper(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	report, err := ScanDirectory(context.Background(), root, 2, 50)
+	report, err := ScanDirectory(context.Background(), root2, 2, 50)
 	if err != nil {
 		t.Fatalf("ScanDirectory: %v", err)
 	}
-	if report.RootPath != root || len(report.TopDirectories) == 0 {
+	if report.RootPath != root2 || len(report.TopDirectories) == 0 {
 		t.Fatalf("unexpected scan report: %+v", report)
 	}
 }

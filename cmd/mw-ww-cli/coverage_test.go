@@ -1,14 +1,60 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/A-L-L-A-H/mw-ww/internal/guard"
 )
 
-func TestCliCoverageHelpers(t *testing.T) {
+func TestAuditAndCLIErrorPathsCoverage(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("HOME", root)
+	t.Setenv("USERPROFILE", root)
+	t.Setenv("XDG_CONFIG_HOME", root)
+	t.Setenv("APPDATA", root)
+	t.Setenv("NTFY_TOPIC_URL", "")
+
+	report := buildAuditReport()
+	if report.GeneratedAt == "" {
+		t.Fatal("expected generated audit timestamp")
+	}
+
+	var stdout, stderr bytes.Buffer
+	if code := run(context.Background(), nil, &stdout, &stderr); code != 0 {
+		t.Fatalf("default audit failed: code=%d err=%s", code, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "mw-ww Audit") {
+		t.Fatalf("unexpected default audit output: %s", stdout.String())
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	if code := run(context.Background(), []string{"--version"}, &stdout, &stderr); code != 0 {
+		t.Fatalf("--version failed: code=%d err=%s", code, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "mw-ww-cli") {
+		t.Fatalf("unexpected version output: %s", stdout.String())
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	if code := run(context.Background(), []string{"--drives", "--audit"}, &stdout, &stderr); code != 2 {
+		t.Fatalf("expected invalid mode exit 2, got %d", code)
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	missing := filepath.Join(root, "missing-scan-root")
+	if code := run(context.Background(), []string{"--scan", missing}, &stdout, &stderr); code != 1 {
+		t.Fatalf("expected failed scan exit 1, got %d err=%s", code, stderr.String())
+	}
+}
+
+func TestFormatBytesAndHelpersCoverage(t *testing.T) {
 	// 1. formatBytes coverage
 	if got := formatBytes(500); got != "500 B" {
 		t.Fatalf("formatBytes(500) = %q", got)

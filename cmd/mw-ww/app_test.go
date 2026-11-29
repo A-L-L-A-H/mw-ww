@@ -8,8 +8,35 @@ import (
 	"github.com/A-L-L-A-H/mw-ww/internal/guard"
 )
 
-func TestAppMethodsCoverage(t *testing.T) {
+func TestAppBridgeMethodsCoverage(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("HOME", root)
+	t.Setenv("USERPROFILE", root)
+	t.Setenv("XDG_CONFIG_HOME", root)
+	t.Setenv("APPDATA", root)
+
 	app := NewApp()
+	app.startup(context.Background())
+
+	if drives := app.ListDrives(); len(drives) == 0 {
+		t.Fatal("expected at least one drive")
+	}
+	if targets := app.QuickAudit(); len(targets) == 0 {
+		t.Fatal("expected at least one known target")
+	}
+	if summary := app.EmpireSweep(); summary.GeneratedAt == "" {
+		t.Fatal("expected empire sweep timestamp")
+	}
+	if alerts := app.TrayWatchdog(false); len(alerts) == 0 {
+		t.Fatal("expected watchdog alerts")
+	}
+	if alerts := app.TrayWatchdog(true); len(alerts) == 0 {
+		t.Fatal("expected opt-in watchdog alerts")
+	}
+	if _, err := app.GuardPath(root); err != nil {
+		t.Fatalf("GuardPath: %v", err)
+	}
+
 	ctx := context.Background()
 	app.startup(ctx)
 
